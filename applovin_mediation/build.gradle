@@ -1,0 +1,65 @@
+import com.vanniktech.maven.publish.SonatypeHost
+
+plugins {
+    id 'com.android.library'
+    id 'com.vanniktech.maven.publish' version "0.29.0"
+}
+
+
+ext {
+    PUBLISH_GROUP_ID = 'io.github.mobon'
+    PUBLISH_VERSION = '1.0.0-alpha'
+    PUBLISH_ARTIFACT_ID = 'MobwithApplovinMediationAdapter'
+
+    PUBLISH_TYPE = SonatypeHost.CENTRAL_PORTAL
+    PUBLISH_GIT_REPONAME = 'MobWithApplovinMediation_AOS'
+}
+
+apply from: "publish.gradle"
+
+android {
+    namespace 'com.mobwith.applovinmediation'
+    compileSdk {
+        version = release(36)
+    }
+
+    defaultConfig {
+        minSdk 28
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles "consumer-rules.pro"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation libs.appcompat
+    implementation libs.material
+
+    //Applovin SDK 라이브러리 추가
+    compileOnly("com.applovin:applovin-sdk:+@aar")
+    compileOnly 'com.startapp:applovin-mediation:2.+'
+
+    //Mobwith SDK 라이브러리 추가
+    compileOnly 'com.google.android.gms:play-services-ads:23.0.0'
+    compileOnly 'com.google.android.gms:play-services-ads-identifier:17.1.0'
+    compileOnly 'io.github.mobon:mobwithSDK:1.0.80'
+
+//    implementation 'com.github.bumptech.glide:glide:5.0.5'
+//    annotationProcessor 'com.github.bumptech.glide:compiler:5.0.5'
+
+
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+}
