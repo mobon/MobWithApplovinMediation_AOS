@@ -8,7 +8,7 @@ plugins {
 
 ext {
     PUBLISH_GROUP_ID = 'io.github.mobon'
-    PUBLISH_VERSION = '1.0.0-alpha'
+    PUBLISH_VERSION = '1.0.1'
     PUBLISH_ARTIFACT_ID = 'MobwithApplovinMediationAdapter'
 
     PUBLISH_TYPE = SonatypeHost.CENTRAL_PORTAL
@@ -19,9 +19,7 @@ apply from: "publish.gradle"
 
 android {
     namespace 'com.mobwith.applovinmediation'
-    compileSdk {
-        version = release(36)
-    }
+    compileSdkVersion 35
 
     defaultConfig {
         minSdk 28
@@ -32,10 +30,20 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        debug {
+            minifyEnabled false
+            jniDebuggable true
+        }
     }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
@@ -47,17 +55,16 @@ dependencies {
     implementation libs.material
 
     //Applovin SDK 라이브러리 추가
-    compileOnly("com.applovin:applovin-sdk:+@aar")
-    compileOnly 'com.startapp:applovin-mediation:2.+'
+    compileOnly 'com.applovin:applovin-sdk:13.6.3'
+    compileOnly 'com.startapp:applovin-mediation:3.1.1'
 
     //Mobwith SDK 라이브러리 추가
     compileOnly 'com.google.android.gms:play-services-ads:23.0.0'
     compileOnly 'com.google.android.gms:play-services-ads-identifier:17.1.0'
-    compileOnly 'io.github.mobon:mobwithSDK:1.0.80'
+    compileOnly 'io.github.mobon:mobwithSDK:1.0.110'
 
-//    implementation 'com.github.bumptech.glide:glide:5.0.5'
-//    annotationProcessor 'com.github.bumptech.glide:compiler:5.0.5'
-
+    //for blur
+    implementation 'com.github.Dimezis:BlurView:version-3.2.0'
 
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit

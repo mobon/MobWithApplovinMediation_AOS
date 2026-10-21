@@ -1,3 +1,33 @@
 <resources>
     <string name="app_name">Applovin_Mediation</string>
+
+    <string name="app_title">MobWith × AppLovin MAX</string>
+    <string name="version_format">어댑터 v%1$s · AppLovin SDK v%2$s</string>
+
+    <string name="sdk_status_initializing">초기화 중</string>
+    <string name="sdk_status_ready">준비 완료</string>
+
+    <string name="preview_title">광고 미리보기</string>
+    <string name="preview_empty">배너 또는 네이티브 광고를 로드하면\n이 영역에 표시됩니다</string>
+
+    <string name="section_banner">배너</string>
+    <string name="section_interstitial">전면</string>
+    <string name="section_rewarded">리워드</string>
+    <string name="section_native">네이티브</string>
+
+    <string name="hint_unit_id_format">%1$s 광고 단위 ID</string>
+    <string name="error_unit_id_empty">광고 단위 ID를 입력하세요</string>
+    <string name="history_hint">입력한 광고 단위 ID는 포맷별로 최근 5개까지 저장됩니다.\n입력란 오른쪽 화살표를 누르면 저장된 ID를 고를 수 있습니다.</string>
+
+    <string name="action_load">로드</string>
+    <string name="action_show">표시</string>
+    <string name="action_clear">지우기</string>
+    <string name="action_remove">제거</string>
+    <string name="action_collapse">접기</string>
+    <string name="action_expand">펼치기</string>
+
+    <string name="log_title">이벤트 로그</string>
+    <string name="log_empty">광고 이벤트가 여기에 기록됩니다.</string>
+
+    <string name="toast_reward">리워드 지급: %1$d %2$s</string>
 </resources>

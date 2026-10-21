@@ -1,0 +1,51 @@
+
+apply plugin: 'maven-publish'
+apply plugin: 'signing'
+apply plugin: 'com.vanniktech.maven.publish'
+
+
+mavenPublishing {
+    // 프로젝트의 그룹 ID, 아티팩트 ID, 버전 설정
+    coordinates(PUBLISH_GROUP_ID, PUBLISH_ARTIFACT_ID, PUBLISH_VERSION)
+
+    // POM 정보 설정
+    pom {
+        name = PUBLISH_ARTIFACT_ID  // 라이브러리 이름
+        description = PUBLISH_ARTIFACT_ID  // 라이브러리 설명
+        url= "https://github.com/mobon/$PUBLISH_GIT_REPONAME"  // 프로젝트 URL
+        inceptionYear = "2024"  // 프로젝트 시작 연도
+
+        // 라이선스 정보 설정
+        licenses {
+            license {
+                name = "MIT License"
+                url = "https://github.com/mobon/$PUBLISH_GIT_REPONAME/blob/main/LICENSE"
+                distribution = "https://github.com/mobon/$PUBLISH_GIT_REPONAME/blob/main/LICENSE"
+            }
+        }
+
+        // 개발자 정보 설정
+        developers {
+            developer {
+                id = 'developer_mobon'
+                name = 'developer_mobon'
+                url = "https://github.com/mobon/$PUBLISH_GIT_REPONAME"  // 개발자 URL
+            }
+        }
+
+        // 소스 코드 관리(SCM) 정보 설정
+        scm {
+            url = "https://github.com/mobon/$PUBLISH_GIT_REPONAME"
+            connection = "scm:git:github.com/mobon/${PUBLISH_GIT_REPONAME}.git"
+            developerConnection = "scm:git:ssh://github.com:mobon/${PUBLISH_GIT_REPONAME}.git"
+
+            println("scm url: $developerConnection")
+        }
+    }
+
+    // https://central.sonatype.com/를 사용하는 Central Portal로 배포
+    publishToMavenCentral(PUBLISH_TYPE)
+
+    // 모든 배포에 대해 GPG 서명 활성화
+    signAllPublications()
+}

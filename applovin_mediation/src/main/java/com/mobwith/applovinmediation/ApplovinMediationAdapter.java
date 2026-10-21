@@ -11,14 +11,10 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.TextUtils;
-import android.util.Log;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 
-import androidx.annotation.NonNull;
-
-import com.applovin.impl.sdk.utils.BundleUtils;
 import com.applovin.mediation.MaxAdFormat;
 import com.applovin.mediation.adapter.MaxAdViewAdapter;
 import com.applovin.mediation.adapter.MaxAdapterError;
@@ -40,17 +36,10 @@ import com.applovin.mediation.nativeAds.MaxNativeAd;
 import com.applovin.mediation.nativeAds.MaxNativeAdView;
 import com.applovin.sdk.AppLovinSdk;
 import com.applovin.sdk.AppLovinSdkUtils;
-import com.google.android.gms.ads.AdError;
-import com.google.android.gms.ads.AdListener;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.MediaContent;
-import com.google.android.gms.ads.ResponseInfo;
-import com.google.android.gms.ads.nativead.MediaView;
-import com.google.android.gms.ads.nativead.NativeAd;
 import com.mobwith.MobwithSDK;
 import com.mobwith.manager.LogPrint;
 import com.mobwith.manager.Utils;
+import com.mobwith.sdk.CommonUtils;
 import com.mobwith.sdk.InterstitialDialog;
 import com.mobwith.sdk.Key;
 import com.mobwith.sdk.MobwithBannerView;
@@ -64,14 +53,13 @@ import com.mobwith.sdk.models.AdDataModel;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ApplovinMediationAdapter extends MediationAdapterBase
         implements MaxSignalProvider, MaxInterstitialAdapter, MaxAppOpenAdapter, MaxRewardedAdapter, MaxAdViewAdapter, MaxNativeAdAdapter {
 
-    private MobwithBannerView bannerView;
+    private MobwithBannerView mobwithBannerView;
     private InterstitialDialog interstitialView;
     private MobwithRewardVideoDialog rewardView;
     private MobwithNativeAdBridge nativeAdBridge;
@@ -85,16 +73,13 @@ public class ApplovinMediationAdapter extends MediationAdapterBase
 
     @Override
     public void initialize(MaxAdapterInitializationParameters maxAdapterInitializationParameters, Activity activity, OnCompletionListener onCompletionListener) {
-        activity.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    MobwithSDK.initSDK(activity);
-                    MobwithSDK.getInstance().setLogPrint(true);
-                    onCompletionListener.onCompletion(InitializationStatus.INITIALIZED_SUCCESS, "success");
-                } catch (Exception e) {
-                    onCompletionListener.onCompletion(InitializationStatus.INITIALIZED_SUCCESS, e.getLocalizedMessage());
-                }
+        activity.runOnUiThread(() -> {
+            try {
+                MobwithSDK.initSDK(activity);
+                MobwithSDK.getInstance().setLogPrint(true);
+                onCompletionListener.onCompletion(InitializationStatus.INITIALIZED_SUCCESS, "success");
+            } catch (Exception e) {
+                onCompletionListener.onCompletion(InitializationStatus.INITIALIZED_FAILURE, e.getLocalizedMessage());
             }
         });
     }
@@ -111,9 +96,9 @@ public class ApplovinMediationAdapter extends MediationAdapterBase
 
     @Override
     public void onDestroy() {
-        if (bannerView != null) {
-            bannerView.setAdListener(null);
-            bannerView = null;
+        if (mobwithBannerView != null) {
+            mobwithBannerView.setAdListener(null);
+            mobwithBannerView = null;
         }
 
         if (interstitialView != null) {
@@ -138,13 +123,17 @@ public class ApplovinMediationAdapter extends MediationAdapterBase
     public void loadAdViewAd(MaxAdapterResponseParameters maxAdapterResponseParameters, MaxAdFormat maxAdFormat, Activity activity, MaxAdViewAdapterListener maxAdViewAdapterListener) {
         String unitId = maxAdapterResponseParameters.getCustomParameters().getString("unitId");
         if (unitId != null) {
-            bannerView = new MobwithBannerView(activity);
-            bannerView.setBannerUnitId(unitId);
-            bannerView.setAdListener(new iBannerCallback() {
+            mobwithBannerView = new MobwithBannerView(activity).setBannerUnitId(unitId).setInterval(0);
+            int wPx = AppLovinSdkUtils.dpToPx(activity, maxAdFormat.getSize().getWidth());
+            int hPx = AppLovinSdkUtils.dpToPx(activity, maxAdFormat.getSize().getHeight());
+            mobwithBannerView.setLayoutParams(new FrameLayout.LayoutParams(wPx, hPx));
+            mobwithBannerView.setAdListener(new iBannerCallback() {
                 @Override
                 public void onLoadedAdInfo(boolean b, String s) {
                     if (b) {
-                        maxAdViewAdapterListener.onAdViewAdLoaded(bannerView);
+                        maxAdViewAdapterListener.onAdViewAdLoaded(mobwithBannerView);
+                    } else {
+                        maxAdViewAdapterListener.onAdViewAdLoadFailed(new MaxAdapterError(100, "NOT LOADED AD : " + s));
                     }
                 }
 
@@ -153,8 +142,7 @@ public class ApplovinMediationAdapter extends MediationAdapterBase
                     maxAdViewAdapterListener.onAdViewAdClicked();
                 }
             });
-            bannerView.setInterval(0);
-            bannerView.loadAd();
+            mobwithBannerView.loadAd();
         }
     }
 
@@ -199,7 +187,7 @@ public class ApplovinMediationAdapter extends MediationAdapterBase
                                     builder.setIcon(new MaxNativeAd.MaxNativeAdImage(aLogo));
                                 }
 
-                                MaxNativeAd maxNativeAd = new MaxNativeAd(builder){
+                                MaxNativeAd maxNativeAd = new MaxNativeAd(builder) {
                                     @Override
                                     public void prepareViewForInteraction(MaxNativeAdView maxNativeAdView) {
                                         super.prepareViewForInteraction(maxNativeAdView);
@@ -208,6 +196,18 @@ public class ApplovinMediationAdapter extends MediationAdapterBase
                                             public void onClick(View v) {
                                                 if (adDataModel.getpUrl() != null) {
                                                     maxNativeAdAdapterListener.onNativeAdClicked();
+                                                    CommonUtils.sendClickTrackersEvent(appContext, adDataModel);
+                                                    Utils.getBrowserPackageName(activity, adDataModel.getpUrl(), false);
+                                                }
+                                            }
+                                        });
+
+                                        maxNativeAdView.getCallToActionButton().setOnClickListener(new View.OnClickListener() {
+                                            @Override
+                                            public void onClick(View v) {
+                                                if (adDataModel.getpUrl() != null) {
+                                                    maxNativeAdAdapterListener.onNativeAdClicked();
+                                                    CommonUtils.sendClickTrackersEvent(appContext, adDataModel);
                                                     Utils.getBrowserPackageName(activity, adDataModel.getpUrl(), false);
                                                 }
                                             }
@@ -216,6 +216,7 @@ public class ApplovinMediationAdapter extends MediationAdapterBase
                                 };
 
                                 new Handler(Looper.getMainLooper()).post(() -> {
+                                    CommonUtils.sendImpressTrackersEvent(appContext, adDataModel);
                                     maxNativeAdAdapterListener.onNativeAdLoaded(
                                             maxNativeAd,
                                             new Bundle()
@@ -225,6 +226,7 @@ public class ApplovinMediationAdapter extends MediationAdapterBase
                             });
                         }
                     } catch (Exception e) {
+                        LogPrint.d("error : " + e.getLocalizedMessage());
                         maxNativeAdAdapterListener.onNativeAdLoadFailed(MaxAdapterError.INTERNAL_ERROR);
                     }
 
@@ -232,6 +234,7 @@ public class ApplovinMediationAdapter extends MediationAdapterBase
 
                 @Override
                 public void onFailed(String s) {
+                    LogPrint.d("onFailed : " + s);
                     maxNativeAdAdapterListener.onNativeAdLoadFailed(MaxAdapterError.INTERNAL_ERROR);
                 }
             });
@@ -384,8 +387,7 @@ public class ApplovinMediationAdapter extends MediationAdapterBase
     @Override
     public void collectSignal(MaxAdapterSignalCollectionParameters
                                       maxAdapterSignalCollectionParameters, Activity activity, MaxSignalCollectionListener
-                                      maxSignalCollectionListener) {
-    }
+                                      maxSignalCollectionListener) {}
 
     public Drawable loadDrawableFromUrl(Context context, String imageUrl) {
         try {
