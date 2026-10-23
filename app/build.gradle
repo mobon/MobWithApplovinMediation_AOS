@@ -35,9 +35,9 @@ android {
 dependencies {
     implementation libs.appcompat
     implementation libs.material
-    implementation project(':applovin_mediation')
+//    implementation project(':applovin_mediation')
 //    implementation(files("libs/applovin_mediation-debug.aar"))
-//    implementation("io.github.mobon:MobwithApplovinMediationAdapter:1.0.0-alpha")
+    implementation("io.github.mobon:MobwithApplovinMediationAdapter:1.1.1")
 
     //Applovin SDK 라이브러리 추가
     implementation("com.applovin:applovin-sdk:+@aar")
@@ -45,8 +45,8 @@ dependencies {
     //Mobwith SDK 라이브러리 추가
     implementation 'com.google.android.gms:play-services-ads:23.0.0'
     implementation 'com.google.android.gms:play-services-ads-identifier:17.1.0'
-    implementation 'io.github.mobon:mobwithSDK:1.0.110'
-    implementation 'com.github.Dimezis:BlurView:version-3.2.0'
+    implementation 'io.github.mobon:mobwithSDK:1.0.111'
+//    implementation 'com.github.Dimezis:BlurView:version-3.2.0'
 //    implementation(files("libs/mobwith_sdk_lib-debug.aar"))
 
     testImplementation libs.junit

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="mobwith_native_default_title">あなたへのおすすめ</string>
+    <string name="mobwith_native_default_body">動画を見て、詳しい内容をチェックしてみてください。</string>
+    <string name="mobwith_native_default_cta">詳しく見る</string>
+
+</resources>

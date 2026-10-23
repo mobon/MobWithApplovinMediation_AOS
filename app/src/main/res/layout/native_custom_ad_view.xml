@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    네이티브 광고 템플릿.
+
+    MobWith 응답은 제목에 상품명(pNm)이 그대로 들어와 길고, 광고주명(aNm)·별점처럼 비어 있는 항목도 많다.
+    그래서 각 항목은 (1) 가로 폭을 제약으로 묶어 잘리게 하고 (2) 비어서 GONE 이 돼도 아래 항목이 밀려
+    겹치지 않도록 Barrier 로 받친다.
+-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:maxHeight="300dp"
     android:padding="8dp">
 
     <ImageView
@@ -15,6 +21,7 @@
         app:layout_constraintTop_toTopOf="parent"
         tools:src="@mipmap/ic_launcher" />
 
+    <!-- 제목이 여러 줄이 돼도 배지는 첫 줄 옆에 머물러야 하므로 제목 위쪽에만 맞춘다. -->
     <TextView
         android:id="@+id/text_view"
         android:layout_width="wrap_content"
@@ -26,7 +33,6 @@
         android:text="Ad"
         android:textAppearance="@style/TextAppearance.AppCompat.Body2"
         android:textColor="@android:color/white"
-        app:layout_constraintBottom_toBottomOf="@+id/title_text_view"
         app:layout_constraintStart_toEndOf="@+id/icon_image_view"
         app:layout_constraintTop_toTopOf="@+id/title_text_view" />
 
@@ -34,82 +40,96 @@
         android:id="@+id/options_view"
         android:layout_width="25dp"
         android:layout_height="25dp"
-        android:layout_marginBottom="8dp"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toTopOf="@+id/advertiser_text_view"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toEndOf="@+id/title_text_view"
-        app:layout_constraintTop_toTopOf="@+id/icon_image_view" />
+        app:layout_constraintTop_toTopOf="parent" />
 
+    <!--
+        폭을 0dp 로 묶지 않으면 wrap_content 가 패딩을 넘어서까지 측정돼 긴 제목의 오른쪽이 잘려 나간다.
+    -->
     <TextView
         android:id="@+id/title_text_view"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginLeft="8dp"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
+        android:maxLines="2"
         android:textAppearance="@style/TextAppearance.AppCompat.Title"
+        app:layout_constraintEnd_toStartOf="@+id/options_view"
         app:layout_constraintStart_toEndOf="@+id/text_view"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="Title" />
 
     <TextView
         android:id="@+id/advertiser_text_view"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginLeft="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
         android:textAppearance="@style/TextAppearance.AppCompat.Body1"
         android:textSize="12sp"
-        app:layout_constraintBottom_toBottomOf="@+id/icon_image_view"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toEndOf="@+id/icon_image_view"
         app:layout_constraintTop_toBottomOf="@+id/title_text_view"
-        app:layout_constraintVertical_bias="1.0"
         tools:text="Advertiser" />
 
     <FrameLayout
         android:id="@+id/star_rating_view"
         android:layout_width="wrap_content"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        app:layout_constraintBottom_toTopOf="@id/advertiser_text_view"
-        app:layout_constraintStart_toStartOf="@id/text_view"
-        app:layout_constraintTop_toBottomOf="@id/text_view" />
+        app:layout_constraintStart_toStartOf="@+id/text_view"
+        app:layout_constraintTop_toBottomOf="@+id/advertiser_text_view" />
+
+    <!-- 아이콘과 제목 중 더 아래로 내려오는 쪽을 기준으로 본문을 배치해 겹침을 막는다. -->
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/header_barrier"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierAllowsGoneWidgets="false"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="icon_image_view,title_text_view,advertiser_text_view,star_rating_view" />
 
     <TextView
         android:id="@+id/body_text_view"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
+        android:ellipsize="end"
+        android:maxLines="2"
         android:textAppearance="@style/TextAppearance.AppCompat.Body1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/icon_image_view"
+        app:layout_constraintTop_toBottomOf="@+id/header_barrier"
         tools:text="Body" />
 
+    <!--
+        높이를 고정한 채 "W,16:9" 를 주면 폭이 높이에서 계산돼(150dp x 16/9) 카드 폭을 채우지 못한다.
+        폭을 채우고 높이를 비율로 얻도록 양쪽을 0dp 로 두고 H 기준으로 뒤집는다.
+    -->
     <FrameLayout
         android:id="@+id/media_view_container"
         android:layout_width="0dp"
-        android:layout_height="150dp"
+        android:layout_height="0dp"
         android:layout_marginTop="4dp"
-        android:maxHeight="150dp"
-        app:layout_constraintDimensionRatio="W,16:9"
+        app:layout_constraintDimensionRatio="H,16:9"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/body_text_view" />
 
     <Button
         android:id="@+id/cta_button"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:backgroundTint="@color/applovin_sdk_brand_color"
         android:textColor="@android:color/white"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/media_view_container"
-        tools:layout_editor_absoluteX="8dp"
         tools:text="Install" />
 </androidx.constraintlayout.widget.ConstraintLayout>
-

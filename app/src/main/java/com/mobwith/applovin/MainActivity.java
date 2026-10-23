@@ -436,6 +436,7 @@ public class MainActivity extends com.enliple.mobon.admin.BaseActivity<ActivityM
             @Override
             public void onNativeAdLoaded(@Nullable MaxNativeAdView maxNativeAdView, @NonNull MaxAd maxAd) {
                 // 이전 네이티브 광고는 반드시 해제해야 리소스가 누수되지 않는다.
+
                 destroyLoadedNativeAd();
                 loadedNativeAd = maxAd;
 

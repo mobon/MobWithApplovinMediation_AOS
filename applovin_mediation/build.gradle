@@ -8,7 +8,7 @@ plugins {
 
 ext {
     PUBLISH_GROUP_ID = 'io.github.mobon'
-    PUBLISH_VERSION = '1.0.1'
+    PUBLISH_VERSION = '1.1.1'
     PUBLISH_ARTIFACT_ID = 'MobwithApplovinMediationAdapter'
 
     PUBLISH_TYPE = SonatypeHost.CENTRAL_PORTAL
@@ -61,7 +61,8 @@ dependencies {
     //Mobwith SDK 라이브러리 추가
     compileOnly 'com.google.android.gms:play-services-ads:23.0.0'
     compileOnly 'com.google.android.gms:play-services-ads-identifier:17.1.0'
-    compileOnly 'io.github.mobon:mobwithSDK:1.0.110'
+    compileOnly 'io.github.mobon:mobwithSDK:1.0.111'
+//    implementation(files("libs/mobwith_sdk_lib-debug.aar"))
 
     //for blur
     implementation 'com.github.Dimezis:BlurView:version-3.2.0'

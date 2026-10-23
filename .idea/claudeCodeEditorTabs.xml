@@ -1,9 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ClaudeCodeEditorTabs">
+    <option name="activeSessionId" value="e7e56156-3030-4009-bcc2-1df47314a8cd" />
+    <option name="openSessionIds">
+      <list>
+        <option value="8ca41d72-5941-484e-a82f-854866b2e0ed" />
+        <option value="e7e56156-3030-4009-bcc2-1df47314a8cd" />
+      </list>
+    </option>
+    <option name="sessionPaths">
+      <map>
+        <entry key="8ca41d72-5941-484e-a82f-854866b2e0ed" value="/sessions/2afce2ee-e261-41d2-999d-c5a9fadeb444" />
+        <entry key="e7e56156-3030-4009-bcc2-1df47314a8cd" value="/sessions/b00fb52a-a880-4cf8-8ac5-190c03f207e8" />
+      </map>
+    </option>
     <option name="sessionTitles">
       <map>
         <entry key="4f253379-bef4-47fb-8ae2-e05613e023ab" value="localhost:62392/sessions/9bf73370-138c-41fa-afa9-50363fe510c5?workingDir=C%3A%2FUsers%2Fenliple%2FAndroidStudioProjects%2FApplovin_Mediation&amp;panelId=4f253379-bef4-47fb-8ae2-e05613e023ab&amp;theme=dark&amp;pair=CmIyZ77N7w0bEIkGjzszINjkV-vUFd-P" />
+        <entry key="8ca41d72-5941-484e-a82f-854866b2e0ed" value="지금 테스트폰의 네이티브 광고의 UI가 깨지는데 원인 파악해줘" />
+        <entry key="e7e56156-3030-4009-bcc2-1df47314a8cd" value="ApplovinMediationAdapter 네이티브 영상광고 자동재생" />
       </map>
     </option>
   </component>
