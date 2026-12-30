@@ -72,7 +72,7 @@ public class MainActivity extends com.enliple.mobon.admin.BaseActivity<ActivityM
     private static final int MAX_UNIT_ID_HISTORY = 5;
 
     /** {@link com.mobwith.applovinmediation.ApplovinMediationAdapter#getAdapterVersion()} 와 맞춘다. */
-    private static final String ADAPTER_VERSION = "1.1.1";
+    private static final String ADAPTER_VERSION = "13.6.3.2";
 
     private static final int BANNER_HEIGHT_DP = 50;
     private static final int MAX_LOG_LINES = 300;
